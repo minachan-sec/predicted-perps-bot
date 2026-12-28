@@ -38,6 +38,7 @@ from urllib.request import Request, urlopen
 
 USER_AGENT = "harbor-perps-bot/1.0"
 ASSETS = ["BTC", "ETH", "SOL"]
+QTY_INCREMENT = {"BTC": 0.00001, "ETH": 0.0001, "SOL": 0.01}  # venue qty steps
 DEADLINE_FLATTEN_TS = datetime(2027, 1, 2, 23, 30, tzinfo=timezone.utc).timestamp()
 CARRY_GAIN = 1500.0
 CARRY_CAP = 0.12
@@ -137,7 +138,8 @@ class Bot:
         return tgt
 
     def order(self, asset: str, delta_notional: float, mark: float) -> bool:
-        qty = math.floor(abs(delta_notional) / mark * 1e6) / 1e6
+        inc = QTY_INCREMENT[asset]
+        qty = math.floor(abs(delta_notional) / mark / inc) * inc
         if qty <= 0:
             return False
         self.state["seq"] += 1
